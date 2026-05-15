@@ -62,3 +62,5 @@ PORT=4000 npm start
 - El proyecto usa Express Generator, por lo que la estructura de archivos es la estándar de un scaffold de Express.
 - `npm install` es suficiente para preparar el proyecto antes de ejecutar `npm start`.
 
+
+

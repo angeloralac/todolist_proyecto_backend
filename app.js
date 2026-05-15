@@ -4,6 +4,8 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 
+var connectDB = require('./config/db');
+
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var tasksRouter = require('./routes/tasks');
@@ -11,6 +13,7 @@ var goalsRouter = require('./routes/goals');
 
 var app = express();
 
+connectDB();
 
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
@@ -22,7 +25,7 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use((req, res, next) => {
-if (req.headers.authorization && req.headers.authorization === '123456'){
+if (req.headers.authorization && req.headers.authorization === '123456'){    
   next();
 } else {
   res.status(401).json({ message: 'Unauthorized' });

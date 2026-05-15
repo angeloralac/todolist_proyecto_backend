@@ -1,41 +1,97 @@
 var express = require('express');
 var router = express.Router();
+var GoalSchema = require('../models/goal');
+const DATABASE = process.env.DATABASE;
 
-let goals = [
-    { id: 1, name: 'Goal 1', description: 'Description of Goal 1', duedate: '2024-07-01' },
-    { id: 2, name: 'Goal 2', description: 'Description of Goal 2', duedate: '2024-07-02' },
-    { id: 3, name: 'Goal 3', description: 'Description of Goal 3', duedate: '2024-07-03' }
-];
+router.get('/getGoals', async function(req, res, next) {
 
-router.get('/getGoals', (req, res) => {
-    res.status(200).json(goals);
-});
+    const db = req.db;
 
-router.post('/addGoal', (req, res) => {
-    const { name, description, duedate } = req.body;
-    if (name && description && duedate) {
-        const newGoal = {
-            id_: Math.floor(Math.random() * 1000) + 1,
-            name,
-            description,
-            duedate
-        };
-        goals.push(newGoal);
-        res.status(200).json(newGoal);
-    } else {
-        res.status(400).json({ message: 'Please provide all required fields' });
+    try {
+
+        if (DATABASE === 'MONGODB_URI') {
+
+            let response = await GoalSchema.find({});
+            res.status(200).json(response);
+
+        }
+
+    } catch(error) {
+
+        res.status(500).json({ message: error.message });
+
     }
+
 });
 
-router.delete('/removeGoal/:id', (req, res) => {
-    if(req.params && req.params.id && !isNaN(req.params.id)) {
-        const goalId = parseInt(req.params.id);
-        goals = goals.filter(goal => goal.id_ !== goalId);
-        res.json({ message: `Goal with id ${goalId} deleted` });
+router.post('/addGoal', async function(req, res) {
+
+    const db = req.db;
+
+    if(req.body && req.body.name && req.body.description && req.body.duedate) {
+
+        try {
+
+            if (DATABASE === 'MONGODB_URI') {
+
+                let goal = new GoalSchema(req.body);
+
+                let response = await goal.save();
+
+                return res.status(200).json(response);
+
+            } else {
+
+                return res.status(500).json({
+                    message: 'Database configuration error'
+                });
+
+            }
+
+        } catch(error) {
+
+            return res.status(500).json({
+                message: error.message
+            });
+
+        }
+
     } else {
-        res.status(400).json({ message: 'Please provide a valid goal id' });
+
+        return res.status(400).json({
+            message: 'Missing fields'
+        });
+
     }
+
 });
 
+router.delete('/removeGoal/:id', async function(req, res) {
+
+    const db = req.db;
+
+    if (req.params && req.params.id) {
+
+        try {
+
+            if (DATABASE === 'MONGODB_URI') {
+
+                await GoalSchema.findByIdAndDelete(req.params.id);
+
+                res.status(200).json({
+                    message: 'Goal removed successfully'
+                });
+
+            }
+
+        } catch(error) {
+
+            res.status(500).json({ message: error.message });
+
+        }
+
+    }
+
+});
 
 module.exports = router;
