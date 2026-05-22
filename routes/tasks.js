@@ -90,6 +90,11 @@ router.delete('/removeTask/:id', async function(req, res) {
 
         }
 
+     } else {
+            res.status(400).json({
+                message: 'missing id'
+            });
+
     }
 
 });

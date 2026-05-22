@@ -87,9 +87,13 @@ router.delete('/removeGoal/:id', async function(req, res) {
         } catch(error) {
 
             res.status(500).json({ message: error.message });
-
+        
         }
-
+    
+     } else {
+        res.status(400).json({
+            message: 'missing id'
+        });
     }
 
 });
